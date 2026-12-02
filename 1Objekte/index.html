@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Objekte – Werde zum Grafik-Profi!</title>
+<style>
+:root{
+  --ink:#2b2d42; --cream:#fff8e7; --yellow:#ffd23f; --coral:#ff6b6b; --teal:#2ec4b6;
+  --blue:#4d96ff; --purple:#9b5de5; --green:#6bcb77; --paper:#ffffff;
+  --ok:#2e9e50; --bad:#e5484d;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background-color:var(--cream);
+  font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif; font-size:18px; line-height:1.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Ccircle cx='40' cy='50' r='14' fill='%23ffd23f' opacity='.35'/%3E%3Crect x='170' y='30' width='28' height='28' fill='%234d96ff' opacity='.22' transform='rotate(20 184 44)'/%3E%3Cpolygon points='60,200 84,240 36,240' fill='%23ff6b6b' opacity='.25'/%3E%3Ccircle cx='200' cy='190' r='9' fill='%232ec4b6' opacity='.3'/%3E%3Cpolygon points='130,110 134,121 146,121 136,128 140,140 130,133 120,140 124,128 114,121 126,121' fill='%239b5de5' opacity='.25'/%3E%3C/svg%3E");
+}
+h1,h2,h3{font-family:"Baloo 2","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif; line-height:1.15; margin:0}
+button,select,input{font:inherit; color:inherit}
+:focus-visible{outline:4px solid var(--blue); outline-offset:3px}
+.wrap{max-width:1040px; margin:0 auto; padding:0 16px 60px}
+
+/* ---------- Kopf ---------- */
+header{padding:18px 0 8px}
+.hero{display:flex; align-items:center; gap:18px; flex-wrap:wrap}
+.hero svg{flex:0 0 auto; width:96px; height:96px}
+.title h1{font-size:clamp(28px,5vw,46px); font-weight:900; letter-spacing:.5px}
+.title h1 span:nth-child(1){color:var(--coral)} .title h1 span:nth-child(2){color:var(--blue)} .title h1 span:nth-child(3){color:var(--teal)}
+.title p{margin:4px 0 0; font-weight:700}
+.bubble{position:relative; background:var(--paper); border:3px solid var(--ink); border-radius:18px; padding:8px 14px; font-weight:800; min-width:170px; max-width:300px; margin-left:auto; box-shadow:0 4px 0 var(--ink)}
+.bubble:before{content:""; position:absolute; left:-14px; top:50%; width:20px; height:20px; background:var(--paper); border-left:3px solid var(--ink); border-bottom:3px solid var(--ink); transform:translateY(-50%) rotate(45deg)}
+.score{display:flex; align-items:center; gap:12px; margin:14px 0 4px; flex-wrap:wrap}
+.bar{flex:1 1 220px; height:22px; background:#fff; border:3px solid var(--ink); border-radius:999px; overflow:hidden}
+.bar i{display:block; height:100%; width:0; background:repeating-linear-gradient(45deg,var(--yellow) 0 14px,#ffe27a 14px 28px); transition:width .5s}
+.stars{font-weight:900; background:var(--yellow); border:3px solid var(--ink); border-radius:999px; padding:2px 14px; box-shadow:0 3px 0 var(--ink); white-space:nowrap}
+
+/* ---------- Stationen ---------- */
+nav{position:sticky; top:0; z-index:20; background:var(--cream); padding:10px 0 12px; margin-bottom:10px; border-bottom:3px dashed rgba(43,45,66,.25)}
+nav ul{list-style:none; margin:0; padding:0; display:flex; gap:10px; overflow-x:auto; scrollbar-width:thin; padding-bottom:6px}
+nav button{display:flex; align-items:center; gap:8px; white-space:nowrap; cursor:pointer; background:var(--paper); border:3px solid var(--ink); border-radius:16px; padding:8px 14px; font-weight:800; box-shadow:0 4px 0 var(--ink); transition:transform .08s}
+nav button:hover{transform:translateY(-2px)}
+nav button .n{display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--c); color:#fff; border:2px solid var(--ink); font-weight:900; font-size:15px}
+nav button[aria-current="true"]{background:var(--c); color:#fff; transform:translateY(3px); box-shadow:0 1px 0 var(--ink)}
+nav button[aria-current="true"] .n{background:#fff; color:var(--ink)}
+nav button.done:after{content:"✅"; margin-left:2px}
+
+section.station{display:none}
+section.station.on{display:block; animation:pop .35s ease}
+@keyframes pop{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
+.station>h2{font-size:clamp(26px,4vw,36px); margin:6px 0 4px}
+.station>.lead{margin:0 0 16px; font-weight:700}
+
+.card{background:var(--paper); border:3px solid var(--ink); border-radius:22px; padding:18px 20px; margin:0 0 20px; box-shadow:0 6px 0 var(--ink)}
+.card h3{font-size:24px; margin-bottom:8px}
+.card.merk{background:#e9f7ff}
+.card.tip{background:#fff3c4}
+.tag{display:inline-block; background:var(--c,var(--purple)); color:#fff; border:2px solid var(--ink); border-radius:999px; padding:0 12px; font-weight:900; font-size:15px; margin-bottom:8px}
+
+.btn{cursor:pointer; background:var(--c,var(--green)); color:#fff; border:3px solid var(--ink); border-radius:14px; padding:8px 18px; font-weight:900; box-shadow:0 4px 0 var(--ink); transition:transform .08s, box-shadow .08s}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--ink)}
+.btn.light{background:#fff; color:var(--ink)}
+.btn.small{padding:4px 12px; font-size:16px; border-radius:12px}
+.btn[disabled]{opacity:.5; cursor:not-allowed}
+
+/* ---------- Fragen ---------- */
+.scene{display:grid; grid-template-columns:minmax(220px,380px) 1fr; gap:20px; align-items:start}
+@media(max-width:760px){.scene{grid-template-columns:1fr}}
+.scene svg.pic{width:100%; height:auto; background:#fdfdfb; border:3px solid var(--ink); border-radius:16px}
+.q{margin:0 0 14px}
+.qt{font-weight:800; margin:0 0 8px}
+.opts{display:flex; flex-wrap:wrap; gap:10px}
+.opt{cursor:pointer; background:#fff; border:3px solid var(--ink); border-radius:14px; padding:6px 14px; font-weight:700; box-shadow:0 3px 0 var(--ink); text-align:left}
+.opt:hover{background:#fff7d6}
+.opt[aria-pressed="true"]{background:var(--blue); color:#fff; transform:translateY(2px); box-shadow:0 1px 0 var(--ink)}
+.opt.right{background:var(--green)!important; color:#fff}
+.opt[disabled]{cursor:default}
+.qa{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:10px}
+.fb{font-weight:800; min-height:1.5em}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--bad)}
+.hint{font-size:16px; opacity:.85; margin:4px 0 0}
+
+/* ---------- Lückentext ---------- */
+.cloze{line-height:2.4}
+.cloze select{border:3px solid var(--ink); border-radius:12px; padding:2px 6px; background:#fffbe6; font-weight:800; max-width:100%}
+.cloze select.ok{background:#c8f2d2; border-color:var(--ok)}
+.cloze select.no{background:#ffd6d6; border-color:var(--bad)}
+
+/* ---------- Karten ---------- */
+.flips{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px}
+.flip{perspective:800px; height:170px; cursor:pointer; border:0; background:none; padding:0}
+.flip .in{position:relative; width:100%; height:100%; transition:transform .55s; transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute; inset:0; backface-visibility:hidden; border:3px solid var(--ink); border-radius:18px; display:flex; align-items:center; justify-content:center; text-align:center; padding:10px; box-shadow:0 5px 0 var(--ink)}
+.flip .f{background:var(--c); color:#fff; font-weight:900; font-size:22px; flex-direction:column; gap:6px}
+.flip .f small{font-size:14px; opacity:.9; font-weight:700}
+.flip .b{background:#fff; transform:rotateY(180deg); font-size:16px; font-weight:700; line-height:1.35}
+
+/* ---------- Detektiv ---------- */
+.det{display:grid; grid-template-columns:minmax(260px,1.3fr) 1fr; gap:18px; align-items:start}
+@media(max-width:820px){.det{grid-template-columns:1fr}}
+#night{width:100%; height:auto; background:#fdfdfb; border:3px solid var(--ink); border-radius:16px; touch-action:manipulation}
+#night .obj{cursor:pointer}
+#night .obj:hover>*{filter:brightness(1.1)}
+#night .obj.found>*:first-child{stroke:var(--ink)}
+svg .halo{fill:none; stroke:var(--coral); stroke-width:4; stroke-dasharray:8 6; pointer-events:none}
+.info{background:#fff3c4; border:3px solid var(--ink); border-radius:16px; padding:12px 14px; min-height:132px}
+.info b{font-size:22px}
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+.chip{border:2px solid var(--ink); border-radius:999px; padding:0 10px; font-size:14px; font-weight:800; background:#eee; color:#777}
+.chip.f{background:var(--green); color:#fff}
+.names{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px}
+.nm{background:#fff; border:3px solid var(--ink); border-radius:16px; padding:10px; text-align:center; box-shadow:0 4px 0 var(--ink)}
+.nm .e{font-size:54px; line-height:1.1}
+.nm select{width:100%; margin-top:6px; border:3px solid var(--ink); border-radius:10px; padding:2px 4px; background:#fffbe6; font-weight:800}
+.nm select.ok{background:#c8f2d2; border-color:var(--ok)} .nm select.no{background:#ffd6d6; border-color:var(--bad)}
+
+/* ---------- Word ---------- */
+.order{display:flex; flex-direction:column; gap:8px; margin:8px 0}
+.pool,.answer{display:flex; flex-wrap:wrap; gap:8px; min-height:52px; padding:10px; border:3px dashed var(--ink); border-radius:16px}
+.answer{background:#e9f7ff; flex-direction:column; align-items:stretch}
+.step{cursor:pointer; border:3px solid var(--ink); background:#fff; border-radius:12px; padding:4px 12px; font-weight:700; text-align:left; box-shadow:0 3px 0 var(--ink)}
+.answer .step{background:#fff}
+.answer .step.ok{background:#c8f2d2} .answer .step.no{background:#ffd6d6}
+table.match{border-collapse:separate; border-spacing:0 8px; width:100%}
+table.match td{padding:4px 8px; vertical-align:middle}
+table.match td:first-child{font-weight:900; white-space:nowrap}
+table.match select{width:100%; border:3px solid var(--ink); border-radius:10px; padding:4px; background:#fffbe6; font-weight:700}
+table.match select.ok{background:#c8f2d2; border-color:var(--ok)} table.match select.no{background:#ffd6d6; border-color:var(--bad)}
+.grip{display:grid; grid-template-columns:minmax(220px,340px) 1fr; gap:20px; align-items:center}
+@media(max-width:700px){.grip{grid-template-columns:1fr}}
+.grip svg{width:100%; height:auto; background:#fff; border:3px solid var(--ink); border-radius:16px}
+.grip .h{cursor:pointer}
+.grip .h:hover{filter:brightness(.9); stroke-width:4}
+.mission{font-size:22px; font-weight:900; background:#fff3c4; border:3px solid var(--ink); border-radius:14px; padding:8px 14px}
+
+/* ---------- Werkstatt ---------- */
+.tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px}
+.tabs button{cursor:pointer; border:3px solid var(--ink); border-radius:14px 14px 0 0; background:#fff; padding:6px 16px; font-weight:900}
+.tabs button[aria-selected="true"]{background:var(--purple); color:#fff}
+.work{display:grid; grid-template-columns:150px minmax(0,1fr) 220px; gap:14px; align-items:start}
+@media(max-width:980px){.work{grid-template-columns:1fr}}
+.tools{display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:8px}
+@media(min-width:981px){.tools{grid-template-columns:1fr 1fr}}
+.tool{cursor:pointer; border:3px solid var(--ink); border-radius:12px; background:#fff; padding:4px 2px; font-size:13px; font-weight:800; text-align:center; box-shadow:0 3px 0 var(--ink)}
+.tool svg{display:block; margin:0 auto; width:38px; height:38px}
+.tool[aria-pressed="true"]{background:var(--yellow); transform:translateY(2px); box-shadow:0 1px 0 var(--ink)}
+.canvasbox{position:relative}
+#doc{width:100%; height:auto; background:#fff; border:3px solid var(--ink); border-radius:12px; touch-action:none; display:block; cursor:default;
+  background-image:linear-gradient(#eef3f9 1px,transparent 1px),linear-gradient(90deg,#eef3f9 1px,transparent 1px); background-size:20px 20px}
+#doc.draw{cursor:crosshair}
+.panel{display:flex; flex-direction:column; gap:10px; font-size:16px}
+.panel label{font-weight:800; display:block}
+.panel input[type=text]{width:100%; border:3px solid var(--ink); border-radius:10px; padding:4px 8px}
+.sw{display:flex; flex-wrap:wrap; gap:6px}
+.sw button{width:30px; height:30px; border-radius:50%; border:3px solid var(--ink); cursor:pointer}
+.sw button[aria-pressed="true"]{outline:4px solid var(--blue); outline-offset:1px}
+.row{display:flex; flex-wrap:wrap; gap:6px}
+.size{font-weight:800}
+.size b{display:inline-block; border:2px solid var(--ink); border-radius:999px; padding:0 10px; background:#eee}
+.list{max-height:130px; overflow:auto; border:3px solid var(--ink); border-radius:12px; padding:4px; background:#fff}
+.list button{display:block; width:100%; text-align:left; border:0; background:none; padding:1px 6px; cursor:pointer; border-radius:8px; font-size:15px}
+.list button.sel{background:var(--yellow); font-weight:900}
+.check{display:grid; grid-template-columns:auto repeat(2,minmax(62px,auto)); gap:4px 10px; align-items:center; font-weight:800}
+.check .c{text-align:center; font-size:22px}
+.check .h{font-size:14px; text-align:center; opacity:.8}
+.ref{display:flex; gap:14px; align-items:center; flex-wrap:wrap}
+.ref svg{width:190px; height:auto; border:3px solid var(--ink); border-radius:12px; background:#fff; flex:0 0 auto}
+ul.todo{list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:4px 14px; font-weight:800}
+
+/* ---------- Urkunde ---------- */
+.cert{display:none; text-align:center; background:#fffbe6; border:6px double var(--ink); border-radius:24px; padding:26px; margin:20px 0; box-shadow:0 8px 0 var(--ink)}
+.cert.on{display:block; animation:pop .6s}
+.cert h2{font-size:34px; color:var(--coral)}
+.cert input{border:0; border-bottom:4px solid var(--ink); background:transparent; font-size:26px; font-weight:900; text-align:center; width:min(420px,90%)}
+footer{text-align:center; font-size:15px; opacity:.75; margin-top:30px}
+@media print{body{background:#fff} header,nav,section.station,footer,.noprint{display:none!important} .cert.on{display:block; box-shadow:none; margin:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.pulse{animation:dash 1.2s linear infinite}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="hero">
+    <svg viewBox="0 0 96 96" aria-hidden="true">
+      <line x1="48" y1="6" x2="48" y2="22" stroke="#2b2d42" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="48" cy="7" r="6" fill="#ff6b6b" stroke="#2b2d42" stroke-width="3"/>
+      <rect x="16" y="22" width="64" height="44" rx="10" fill="#ffd23f" stroke="#2b2d42" stroke-width="3.5"/>
+      <circle cx="35" cy="42" r="9" fill="#fff" stroke="#2b2d42" stroke-width="3"/><circle cx="61" cy="42" r="9" fill="#fff" stroke="#2b2d42" stroke-width="3"/>
+      <circle cx="36" cy="43" r="4" fill="#2b2d42"/><circle cx="62" cy="43" r="4" fill="#2b2d42"/>
+      <path d="M34 55 Q48 64 62 55" fill="none" stroke="#2b2d42" stroke-width="3.5" stroke-linecap="round"/>
+      <polygon points="48,70 68,92 28,92" fill="#4d96ff" stroke="#2b2d42" stroke-width="3.5" stroke-linejoin="round"/>
+      <rect x="6" y="36" width="10" height="16" rx="3" fill="#2ec4b6" stroke="#2b2d42" stroke-width="3"/><rect x="80" y="36" width="10" height="16" rx="3" fill="#2ec4b6" stroke="#2b2d42" stroke-width="3"/>
+    </svg>
+    <div class="title">
+      <h1><span>Objekte</span> <span>in</span> <span>Grafiken</span></h1>
+      <p>Hallo, ich bin Formi! Übe mit mir und werde zum Grafik-Profi.</p>
+    </div>
+    <div class="bubble" id="say" role="status" aria-live="polite">Los geht’s! Starte bei Station 1.</div>
+  </div>
+  <div class="score">
+    <div class="stars" id="stars">⭐ 0 / 15</div>
+    <div class="bar" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barfill"></i></div>
+  </div>
+</header>
+
+<nav aria-label="Stationen"><ul id="nav"></ul></nav>
+
+<main>
+<!-- ===== Station 1 ===== -->
+<section class="station" id="st1" aria-labelledby="h1">
+  <h2 id="h1">🔍 Station 1: Entdecken</h2>
+  <p class="lead">Schau genau hin! Die Bilder bestehen nur aus einfachen Formen. Was könnte der <b>gelbe Kreis</b> bedeuten? (Du darfst mehrere Antworten ankreuzen.)</p>
+  <div id="scenes"></div>
+  <div class="card merk" id="merk1" hidden>
+    <span class="tag">📌 Merke</span>
+    <p style="margin:0">Am Computer wird die Wirklichkeit oft nicht naturgetreu, sondern <b>stark vereinfacht</b> dargestellt. Man sagt <b>Grafikdokument</b>, kurz: <b>Grafik</b>. Wenn man ein Bild nicht klar deuten kann, braucht man eine <b>Legende</b>.</p>
+  </div>
+</section>
+
+<!-- ===== Station 2 ===== -->
+<section class="station" id="st2" aria-labelledby="h2">
+  <h2 id="h2">📘 Station 2: Merken</h2>
+  <p class="lead">Wichtige Wörter zum Thema. Klicke auf die Karten und lies die Erklärung.</p>
+  <div class="card">
+    <span class="tag" style="--c:var(--blue)">Karten umdrehen</span>
+    <div class="flips" id="flips"></div>
+    <p class="hint" id="flipHint">Dreh alle 5 Karten um!</p>
+  </div>
+  <div class="card">
+    <span class="tag" style="--c:var(--coral)">Lückentext</span>
+    <p class="qt">Wähle in jeder Lücke das passende Wort.</p>
+    <p class="cloze" id="cloze"></p>
+    <div class="qa"><button class="btn" id="clozeCheck">Prüfen</button><span class="fb" id="clozeFb"></span></div>
+  </div>
+</section>
+
+<!-- ===== Station 3 ===== -->
+<section class="station" id="st3" aria-labelledby="h3">
+  <h2 id="h3">🏷️ Station 3: Objekt-Detektiv</h2>
+  <p class="lead">Jedes Teil in dieser Zeichnung ist ein <b>Objekt</b>. Klicke auf alle Objekte und finde ihre Namen!</p>
+  <div class="card">
+    <div class="det">
+      <svg id="night" viewBox="0 0 720 540" role="img" aria-label="Zeichnung mit Sternen, Mond, Kind mit Gedankenblase und Tannenbaum"></svg>
+      <div>
+        <div class="info" id="info"><b>Klick auf ein Objekt!</b><br>Dann siehst du seinen Namen.</div>
+        <div class="chips" id="chips" aria-label="Gefundene Objekte"></div>
+        <p class="hint" id="foundTxt">Gefunden: 0 von 16</p>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="q" id="countQ"></div>
+  </div>
+  <div class="card">
+    <span class="tag" style="--c:var(--teal)">Jedes Objekt braucht einen Namen</span>
+    <p class="qt">Ein Name für ein Objekt heißt <b>Objektname</b> (oder <b>Objektbezeichner</b>). Welcher Name passt zu welchem Bild?</p>
+    <div class="names" id="names"></div>
+    <div class="qa"><button class="btn" id="namesCheck">Prüfen</button><span class="fb" id="namesFb"></span></div>
+  </div>
+</section>
+
+<!-- ===== Station 4 ===== -->
+<section class="station" id="st4" aria-labelledby="h4">
+  <h2 id="h4">🧠 Station 4: Quiz</h2>
+  <p class="lead">8 Fragen. Prüfe jede Frage einzeln. Wenn sie stimmt, wird sie grün. Du kannst es so oft probieren, wie du willst.</p>
+  <div id="quiz"></div>
+  <div class="card tip" id="quizDone" hidden>🎉 <b>Alle Fragen richtig!</b> Du kennst dich mit Objekten richtig gut aus.</div>
+</section>
+
+<!-- ===== Station 5 ===== -->
+<section class="station" id="st5" aria-labelledby="h5">
+  <h2 id="h5">🖱️ Station 5: Word-Profi</h2>
+  <p class="lead">So arbeitest du in Word mit Objekten. Das brauchst du gleich in der Form-Werkstatt!</p>
+  <div class="card">
+    <span class="tag" style="--c:var(--green)">Reihenfolge</span>
+    <p class="qt">Eine Form in Word einfügen: Klicke die Schritte in der richtigen Reihenfolge an.</p>
+    <div class="order"><div class="pool" id="pool" aria-label="Schritte zum Auswählen"></div>
+    <div class="answer" id="answer" aria-label="Deine Reihenfolge"></div></div>
+    <div class="qa"><button class="btn" id="ordCheck">Prüfen</button><button class="btn light" id="ordReset">Neu starten</button><span class="fb" id="ordFb"></span></div>
+  </div>
+  <div class="card">
+    <span class="tag" style="--c:var(--purple)">Zuordnen</span>
+    <p class="qt">Was musst du tun? Wähle die richtige Antwort.</p>
+    <table class="match" id="match"></table>
+    <div class="qa"><button class="btn" id="matchCheck">Prüfen</button><span class="fb" id="matchFb"></span></div>
+  </div>
+  <div class="card">
+    <span class="tag" style="--c:var(--coral)">Griffe-Rätsel</span>
+    <div class="grip">
+      <svg id="gripSvg" viewBox="0 0 300 220" role="img" aria-label="Ein markiertes Rechteck mit grauen Griffen und einem grünen Drehgriff"></svg>
+      <div><p class="mission" id="mission"></p><p class="fb" id="gripFb"></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Station 6 ===== -->
+<section class="station" id="st6" aria-labelledby="h6">
+  <h2 id="h6">🎨 Station 6: Form-Werkstatt</h2>
+  <p class="lead">Hier arbeitest du wie in Word! Wähle links eine Form, klicke dann auf eine freie Stelle und <b>ziehe mit der Maus</b> die Form auf.</p>
+  <div class="tabs" role="tablist" id="wtabs">
+    <button role="tab" aria-selected="true" data-d="1">📄 Objekte 1 – Formen üben</button>
+    <button role="tab" aria-selected="false" data-d="2">📄 Objekte 2 – Nachbauen</button>
+  </div>
+  <div class="card" id="task1">
+    <b>Aufgabe:</b> Erstelle jede Form <b>klein</b> (bis 70) und <b>groß</b> (ab 130). Die Haken erscheinen von selbst. Danach: Erstelle noch mindestens 2 weitere Objekte deiner Wahl!
+    <div class="check" id="check1" style="margin-top:10px"></div>
+  </div>
+  <div class="card" id="task2" hidden>
+    <b>Aufgabe:</b> Baue dieses Bild nach. Es besteht aus <b>16 Objekten</b>.
+    <div class="ref" style="margin-top:10px"><svg id="refSvg" viewBox="0 0 720 540" aria-label="Vorlage"></svg><div><ul class="todo" id="check2"></ul><p class="hint">Tipp: Beim Kind gehört der Kopf (Smiley), der Körper (Dreieck), zwei Arme und zwei Beine dazu. Drehe die Arme mit dem grünen Kreis!</p></div></div>
+  </div>
+  <div class="work">
+    <div><div class="tools" id="tools" role="group" aria-label="Formen"></div></div>
+    <div class="canvasbox"><svg id="doc" viewBox="0 0 760 500" aria-label="Zeichenfläche"></svg>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small light" id="bClear">🗑️ Alles löschen</button>
+        <button class="btn small" id="bPng" style="--c:var(--blue)">💾 Als Bild speichern</button>
+      </div></div>
+    <div class="panel" id="panel"></div>
+  </div>
+  <p class="hint">Tastatur: <b>Entf</b> löscht · <b>Strg + C / X / V</b> kopieren, ausschneiden, einfügen · Pfeiltasten verschieben das Objekt · Shift beim Drehen rastet ein.</p>
+</section>
+</main>
+
+<div class="cert" id="cert">
+  <h2>🏆 Urkunde 🏆</h2>
+  <p>Das ist die</p>
+  <h3 style="font-size:30px">Objekt-Profi-Urkunde</h3>
+  <p>für</p>
+  <p><input id="certName" type="text" placeholder="Dein Name" aria-label="Dein Name" maxlength="40"></p>
+  <p>Du kennst Grafikdokumente, Vektorgrafiken, Objekte, Legenden und Objektnamen!<br>Alle Stationen geschafft ⭐⭐⭐</p>
+  <p class="noprint"><button class="btn" onclick="window.print()">🖨️ Urkunde drucken</button></p>
+</div>
+<footer>Informatik 6 · Thema „Objekte in Grafikdokumenten“</footer>
+</div>
+
+<script>
+"use strict";
+/* ================= Helfer ================= */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const INK='#2b2d42';
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const el=(tag,attrs={},html)=>{const e=document.createElement(tag);for(const k in attrs){if(k==='class')e.className=attrs[k];else e.setAttribute(k,attrs[k])}if(html!==undefined)e.innerHTML=html;return e};
+
+/* ================= Fortschritt ================= */
+const KEY='objekte6_v1';
+const STATIONS=[
+ {n:1,c:'#ff6b6b',name:'Entdecken',tasks:['s1a','s1b','s1c','s1d']},
+ {n:2,c:'#4d96ff',name:'Merken',tasks:['s2a','s2b']},
+ {n:3,c:'#2ec4b6',name:'Objekt-Detektiv',tasks:['s3a','s3b','s3c']},
+ {n:4,c:'#9b5de5',name:'Quiz',tasks:['s4']},
+ {n:5,c:'#6bcb77',name:'Word-Profi',tasks:['s5a','s5b','s5c']},
+ {n:6,c:'#ff9f1c',name:'Form-Werkstatt',tasks:['s6a','s6b']},
+];
+const TOTAL=STATIONS.reduce((n,s)=>n+s.tasks.length,0);
+let saved={done:{},name:''};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null'); if(r&&r.done) saved=r;}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
+const PRAISE=['Super! 🎉','Klasse gemacht! ⭐','Genau richtig! 👍','Wow, du bist gut! 🚀','Stark! 💪','Perfekt! 🌟'];
+function say(t){$('#say').textContent=t}
+function complete(id){
+  if(saved.done[id])return;
+  saved.done[id]=1; persist(); say(PRAISE[Math.floor(Math.random()*PRAISE.length)]); refreshProgress();
+}
+function refreshProgress(){
+  const n=Object.keys(saved.done).filter(k=>STATIONS.some(s=>s.tasks.includes(k))).length;
+  $('#stars').textContent=`⭐ ${n} / ${TOTAL}`;
+  const pct=Math.round(n/TOTAL*100);
+  $('#barfill').style.width=pct+'%'; $('.bar').setAttribute('aria-valuenow',pct);
+  STATIONS.forEach(s=>$('#nav [data-s="'+s.n+'"]').classList.toggle('done',s.tasks.every(t=>saved.done[t])));
+  $('#cert').classList.toggle('on',n===TOTAL);
+  if(n===TOTAL) say('Du hast ALLES geschafft! 🏆');
+}
+/* Navigation */
+const nav=$('#nav');
+STATIONS.forEach(s=>{
+  const li=el('li'); const b=el('button',{'data-s':s.n,style:`--c:${s.c}`},`<span class="n">${s.n}</span>${s.name}`);
+  b.onclick=()=>show(s.n); li.appendChild(b); nav.appendChild(li);
+});
+function show(n){
+  $$('section.station').forEach(s=>s.classList.toggle('on',s.id==='st'+n));
+  $$('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.s==n)));
+  try{history.replaceState(null,'','#s'+n)}catch(e){}
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(n===6) renderDoc();
+}
+
+/* ================= Fragen-Baustein ================= */
+function makeQ(host,{text,opts,mode='single',okText='',badText='',onDone,shuffleOpts=true}){
+  const wrap=el('div',{class:'q'});
+  wrap.innerHTML=`<p class="qt"></p><div class="opts"></div><div class="qa"><button class="btn">Prüfen</button><span class="fb" role="status"></span></div>`;
+  $('.qt',wrap).innerHTML=text;
+  const box=$('.opts',wrap),fb=$('.fb',wrap),btn=$('.btn',wrap);
+  const list=(shuffleOpts?shuffle(opts):opts).map(o=>{
+    const b=el('button',{class:'opt','aria-pressed':'false',type:'button'},o.t);
+    b.onclick=()=>{
+      if(mode==='single') $$('.opt',box).forEach(x=>x.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true')); fb.textContent=''; fb.className='fb';
+    };
+    box.appendChild(b); return {o,b};
+  });
+  btn.onclick=()=>{
+    const sel=list.filter(x=>x.b.getAttribute('aria-pressed')==='true');
+    if(!sel.length){fb.className='fb no'; fb.textContent='Wähle erst eine Antwort.'; return}
+    const ok=sel.every(x=>x.o.ok);
+    if(ok){
+      fb.className='fb ok'; fb.textContent='✅ Richtig! '+okText;
+      list.forEach(x=>{x.b.disabled=true; if(x.b.getAttribute('aria-pressed')==='true')x.b.classList.add('right')});
+      btn.disabled=true; onDone&&onDone();
+    }else{
+      fb.className='fb no'; fb.textContent='🤔 Noch nicht ganz. '+badText;
+    }
+  };
+  host.appendChild(wrap); return wrap;
+}
+
+/* ================= Form-Renderer (für Szenen + Werkstatt) ================= */
+const PATHS={
+  heart:'M50 92 C8 62 -2 36 14 18 C28 4 46 10 50 26 C54 10 72 4 86 18 C102 36 92 62 50 92 Z',
+  cloud:'M24 82 C4 82 0 56 18 52 C12 28 40 16 52 30 C60 8 90 14 90 38 C108 40 106 70 90 76 C86 90 68 90 60 82 C52 92 34 92 24 82 Z',
+  moon:'M64 2 A50 50 0 1 0 64 98 A40 40 0 1 1 64 2 Z',
+  chord:'M58.7 .8 A50 50 0 1 0 88.3 82.1 Z'
+};
+function starPts(w,h){
+  const ry=h/(1+Math.cos(Math.PI/5)), cy=-h/2+ry, rx=w/2, pts=[];
+  for(let i=0;i<10;i++){const r=i%2?0.382:1, a=-Math.PI/2+i*Math.PI/5; pts.push(`${(rx*r*Math.cos(a)).toFixed(1)},${(cy+ry*r*Math.sin(a)).toFixed(1)}`)}
+  return pts.join(' ');
+}
+function inner(o){
+  const w=Math.max(o.w,0), h=Math.max(o.h,0), sk=o.stroke===undefined?INK:o.stroke;
+  const st=sk==='none'?'stroke="none"':`stroke="${sk}" stroke-width="${o.sw||3}" stroke-linejoin="round"`;
+  const f=`fill="${o.fill}" ${st}`;
+  const path=(d,extra='')=>`<path d="${d}" transform="translate(${-w/2} ${-h/2}) scale(${w/100} ${h/100})" ${f} vector-effect="non-scaling-stroke" ${extra}/>`;
+  switch(o.type){
+    case 'rect': case 'square': return `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" ${f}/>`;
+    case 'circle': case 'ellipse': return `<ellipse rx="${w/2}" ry="${h/2}" ${f}/>`;
+    case 'line': return `<line x1="${-w/2}" x2="${w/2}" y1="0" y2="0" stroke="${o.fill}" stroke-width="6" stroke-linecap="round"/><line x1="${-w/2}" x2="${w/2}" y1="0" y2="0" stroke="transparent" stroke-width="20"/>`;
+    case 'triangle': return `<polygon points="0,${-h/2} ${w/2},${h/2} ${-w/2},${h/2}" ${f}/>`;
+    case 'trap': return `<polygon points="${-.32*w},${-h/2} ${.32*w},${-h/2} ${w/2},${h/2} ${-w/2},${h/2}" ${f}/>`;
+    case 'star': return `<polygon points="${starPts(w,h)}" ${f}/>`;
+    case 'heart': return path(PATHS.heart);
+    case 'cloud': return path(PATHS.cloud);
+    case 'moon': return path(PATHS.moon);
+    case 'chord': return path(PATHS.chord);
+    case 'cloudcall': {
+      const tx=-.23*w, ty=.94*h, sx=-.05*w, sy=.42*h;
+      const b=(t,r)=>`<circle cx="${sx+(tx-sx)*t}" cy="${sy+(ty-sy)*t}" r="${r}" ${f}/>`;
+      return path(PATHS.cloud)+b(.35,w*.045)+b(.68,w*.032)+b(1,w*.022);
+    }
+    case 'smiley': return `<ellipse rx="${w/2}" ry="${h/2}" ${f}/>`+
+      `<ellipse cx="${-.18*w}" cy="${-.14*h}" rx="${.06*w}" ry="${.08*h}" fill="${INK}"/><ellipse cx="${.18*w}" cy="${-.14*h}" rx="${.06*w}" ry="${.08*h}" fill="${INK}"/>`+
+      `<path d="M${-.26*w} ${.1*h} Q0 ${.46*h} ${.26*w} ${.1*h}" fill="none" stroke="${INK}" stroke-width="${Math.max(2,w/22)}" stroke-linecap="round"/>`;
+  }
+  return '';
+}
+const objSVG=o=>`<g class="obj" data-id="${o.id}" transform="translate(${o.cx} ${o.cy}) rotate(${o.rot||0})">${inner(o)}${o.label?`<text text-anchor="middle" dy=".35em" font-weight="800" font-size="${o.fs||16}" fill="${INK}" transform="rotate(${-(o.rot||0)})" pointer-events="none">${o.label}</text>`:''}</g>`;
+const halo=o=>`<ellipse class="halo pulse" cx="${o.cx}" cy="${o.cy}" rx="${o.w/2+9}" ry="${o.h/2+9}"/>`;
+
+/* ================= Station 1: Szenen ================= */
+const GREY='#cfd2d8', DARK='#6b6b6b', ROOF='#e4694b', SUN='#ffd91c', LEAF='#a5c824';
+const R=(t,cx,cy,w,h,fill,extra={})=>({type:t,cx,cy,w,h,fill,stroke:'none',rot:0,...extra});
+const SCENES=[
+ {id:'s1a', view:'0 0 400 300', objs:[
+   R('circle',290,55,44,44,SUN,{focus:1}), R('triangle',140,135,130,70,ROOF), R('rect',140,215,120,90,GREY),
+   R('rect',106,199,28,28,DARK), R('rect',174,199,28,28,DARK), R('rect',140,232,28,56,DARK),
+   R('circle',325,155,72,72,LEAF), R('rect',325,225,16,75,DARK)],
+  q:{text:'Was könnte der gelbe Kreis in diesem Bild sein?',
+     opts:[{t:'☀️ die Sonne',ok:1},{t:'🌙 der Mond',ok:1},{t:'🚗 ein Auto'},{t:'🐘 ein Elefant'}],
+     okText:'Das Haus und der Baum helfen dir beim Deuten.',badText:'Schau dir an, was noch im Bild ist: Haus und Baum!'}},
+ {id:'s1b', view:'0 0 400 300', objs:[
+   R('trap',200,85,300,70,ROOF), R('rect',200,205,280,170,GREY),
+   R('circle',120,155,44,44,SUN,{focus:1}), R('circle',200,155,44,44,SUN), R('circle',280,155,44,44,SUN),
+   R('rect',120,232,38,78,'#fbe98a'), R('rect',200,232,38,78,'#fbe98a'), R('rect',280,232,38,78,'#fbe98a')],
+  q:{text:'Hier gibt es drei gelbe Kreise. Was könnten sie darstellen?',
+     opts:[{t:'💡 Lampen',ok:1},{t:'🕐 Uhren',ok:1},{t:'☀️ drei Sonnen am Himmel'},{t:'🐶 Hunde'}],
+     okText:'Je nach Zusammenhang kann dieselbe Form etwas anderes sein!',badText:'Drei Sonnen an einer Hauswand? Überlege, was an eine Hauswand passt.'}},
+ {id:'s1c', view:'0 0 400 300', objs:[
+   R('rect',200,42,340,44,'#f6a98c'), R('rect',70,178,80,56,DARK), R('rect',200,178,130,56,GREY), R('rect',330,178,80,56,DARK),
+   R('rect',200,262,130,44,DARK), R('circle',60,262,52,52,SUN,{focus:1})],
+  q:{text:'Die Teile sind durcheinander. Was könnte der gelbe Kreis hier sein?',
+     opts:[{t:'☀️ die Sonne',ok:1},{t:'💡 eine Lampe',ok:1},{t:'🔘 ein Schalter oder Knopf',ok:1},{t:'🐟 ein Fisch'}],
+     okText:'Ohne Hilfe lässt sich das nicht sicher sagen. Dafür gibt es die Legende!',badText:'Denk an gelbe Dinge, die rund sind und zu den Rechtecken passen.'}},
+ {id:'s1d', view:'0 0 400 300', objs:[
+   R('circle',250,180,200,200,'#e8603c',{label:'USA',fs:22}), R('circle',265,45,52,52,LEAF,{label:'F',fs:20}),
+   R('circle',115,75,44,44,'#3aa0b5',{label:'S',fs:18}), R('circle',58,150,40,40,SUN,{label:'D',fs:18,focus:1}), R('circle',72,240,34,34,'#e83e8c',{label:'UK',fs:15})],
+  qs:[
+   {text:'Die Kreise stehen für Länder. Was bedeutet der gelbe Kreis mit dem D?',
+    opts:[{t:'🇩🇪 Deutschland',ok:1},{t:'🇩🇰 Dänemark',ok:1},{t:'🌙 der Mond'},{t:'🍎 ein Apfel'}],okText:'Ohne die Beschriftung wüsste man es nicht.',badText:'Die Kreise haben Buchstaben. Für welche Länder stehen sie?'},
+   {text:'Warum wird für ein Land nicht die richtige Form (die Umrisse) gezeichnet?',
+    opts:[{t:'Weil Grafiken die Wirklichkeit stark vereinfacht darstellen',ok:1},{t:'Weil der Computer keine anderen Formen kann'},{t:'Weil Länder wirklich rund sind'}],okText:'Ein Kreis reicht hier, um z. B. Größenunterschiede zu zeigen.',badText:'Denk an das Merkwort „vereinfacht“.'},
+   {text:'Wie kann man herausfinden, wofür die Größe der Kreise steht?',
+    opts:[{t:'Man liest die Legende',ok:1},{t:'Man druckt das Bild aus'},{t:'Man färbt es neu ein'}],okText:'Die Legende erklärt, was Formen und Farben bedeuten.',badText:'Was erklärt in einer Grafik, was die Zeichen bedeuten?'}
+  ]}
+];
+(function buildScenes(){
+  const host=$('#scenes'); let doneS1=0;
+  SCENES.forEach((s,i)=>{
+    const card=el('div',{class:'card'});
+    card.innerHTML=`<span class="tag" style="--c:${['#ff6b6b','#4d96ff','#2ec4b6','#9b5de5'][i]}">Bild ${i+1}</span><div class="scene"><svg class="pic" viewBox="${s.view}" role="img" aria-label="Bild ${i+1} aus Formen"></svg><div class="qs"></div></div>`;
+    $('svg',card).innerHTML=s.objs.map((o,k)=>objSVG({...o,id:k})).join('')+s.objs.filter(o=>o.focus).map(halo).join('');
+    const qs=s.qs||[s.q]; let left=qs.length;
+    qs.forEach(q=>makeQ($('.qs',card),{...q,onDone:()=>{if(--left===0){complete(s.id); if(s.id==='s1d')$('#merk1').hidden=false;}}}));
+    host.appendChild(card);
+  });
+  if(saved.done.s1d)$('#merk1').hidden=false;
+})();
+
+/* ================= Station 2 ================= */
+const TERMS=[
+ ['Grafikdokument','Oft wird die Wirklichkeit am Computer nicht naturgetreu, sondern stark vereinfacht dargestellt. Das nennt man Grafikdokument (oder kurz Grafik).','#ff6b6b','🖼️'],
+ ['Vektorgrafik-dokument','Kommen in der Grafik nur geometrische Formen wie Linien, Kreise und Rechtecke vor, nennt man das ein Vektorgrafikdokument.','#4d96ff','📐'],
+ ['Objekt','Die einzelnen Teile einer Grafik – egal ob Formen, Fotos oder andere Abbildungen – nennt man Objekte.','#2ec4b6','🧩'],
+ ['Legende','Wenn man ein Objekt nicht klar deuten kann, braucht man eine Legende. Sie erklärt, was die Zeichen bedeuten.','#9b5de5','🗺️'],
+ ['Objektname','Jedes Objekt braucht einen Namen. Er heißt Objektname oder Objektbezeichner, z. B. „Bello“ oder „Stern 1“.','#ff9f1c','🏷️']
+];
+(function(){
+  const host=$('#flips'); const seen=new Set();
+  TERMS.forEach((t,i)=>{
+    const b=el('button',{class:'flip',type:'button','aria-label':'Karte '+t[0]});
+    b.style.setProperty('--c',t[2]);
+    b.innerHTML=`<div class="in"><div class="f"><span style="font-size:40px">${t[3]}</span>${t[0]}<small>zum Umdrehen klicken</small></div><div class="b">${t[1]}</div></div>`;
+    b.onclick=()=>{b.classList.toggle('on'); seen.add(i); $('#flipHint').textContent=seen.size<5?`Schon ${seen.size} von 5 Karten gelesen.`:'✅ Alle Karten gelesen!'; if(seen.size===5)complete('s2a')};
+    host.appendChild(b);
+  });
+  if(saved.done.s2a)$('#flipHint').textContent='✅ Alle Karten gelesen!';
+  // Lückentext
+  const words=['naturgetreu','vereinfacht','Grafikdokument','Vektorgrafikdokument','Objekte','Legende','Objektname'];
+  const bank=shuffle([...words,'Textdokument','Tabelle']);
+  const parts=['Am Computer wird die Wirklichkeit oft nicht ','0',' sondern stark ','1',' dargestellt. Dann spricht man von einem ','2',' oder kurz einer Grafik. Kommen nur geometrische Formen wie Linien, Kreise und Rechtecke vor, nennt man das ein ','3','. Die einzelnen Teile einer Grafik heißen ','4','. Wenn man ein Objekt nicht klar erkennen kann, hilft eine ','5','. Jedes Objekt braucht einen Namen, den ','6',' (oder Objektbezeichner).'];
+  const c=$('#cloze'); const sels=[];
+  parts.forEach((p,i)=>{
+    if(i%2===0){c.appendChild(document.createTextNode(p));return}
+    const s=el('select',{'aria-label':'Lücke '+(+p+1)}); s.dataset.a=words[+p];
+    s.innerHTML='<option value="">…</option>'+bank.map(w=>`<option>${w}</option>`).join('');
+    s.onchange=()=>{s.className='';$('#clozeFb').textContent=''};
+    c.appendChild(s); sels.push(s);
+  });
+  $('#clozeCheck').onclick=()=>{
+    let ok=0; sels.forEach(s=>{const good=s.value===s.dataset.a; s.className=good?'ok':(s.value?'no':''); if(good)ok++});
+    const fb=$('#clozeFb'); fb.className='fb '+(ok===sels.length?'ok':'no');
+    fb.textContent=ok===sels.length?'✅ Alles richtig!':`${ok} von ${sels.length} Lücken stimmen. Probiere die roten noch einmal!`;
+    if(ok===sels.length)complete('s2b');
+  };
+})();
+
+/* ================= Station 3 ================= */
+const NIGHT=[{"name": "Rechteck 13", "type": "rect", "form": "Rechteck", "desc": "Baumstamm", "cx": 535.8, "cy": 429.9, "w": 34.0, "h": 133.9, "rot": 0.0, "fill": "#a9714b"}, {"name": "Dreieck 16", "type": "triangle", "form": "Dreieck", "desc": "Tannenbaum (unten)", "cx": 535.8, "cy": 339.6, "w": 292.0, "h": 150.5, "rot": 0.0, "fill": "#4cbf7a"}, {"name": "Dreieck 15", "type": "triangle", "form": "Dreieck", "desc": "Tannenbaum (Mitte)", "cx": 535.8, "cy": 264.3, "w": 204.4, "h": 94.8, "rot": 0.0, "fill": "#4cbf7a"}, {"name": "Stern 1", "type": "star", "form": "Stern", "desc": "Stern am Himmel", "cx": 274.2, "cy": 56.8, "w": 34.0, "h": 34.0, "rot": 0.0, "fill": "#ffd23f"}, {"name": "Stern 2", "type": "star", "form": "Stern", "desc": "Stern am Himmel", "cx": 592.5, "cy": 65.9, "w": 34.0, "h": 34.0, "rot": 0.0, "fill": "#ffd23f"}, {"name": "Stern 3", "type": "star", "form": "Stern", "desc": "Stern am Himmel", "cx": 166.4, "cy": 102.7, "w": 34.0, "h": 39.7, "rot": 0.0, "fill": "#ffd23f"}, {"name": "Akkord 4", "type": "chord", "form": "Akkord", "desc": "Mond", "cx": 466.0, "cy": 71.1, "w": 107.9, "h": 113.4, "rot": 0.0, "fill": "#fff1a8"}, {"name": "Smiley 5", "type": "smiley", "form": "Smiley", "desc": "Kopf", "cx": 223.9, "cy": 332.4, "w": 68.0, "h": 68.0, "rot": 0.0, "fill": "#ffe08a"}, {"name": "Dreieck 6", "type": "triangle", "form": "Dreieck", "desc": "Körper", "cx": 225.4, "cy": 407.2, "w": 68.0, "h": 85.0, "rot": 0.0, "fill": "#ff9ec4"}, {"name": "Rechteck 7", "type": "rect", "form": "Rechteck", "desc": "Arm", "cx": 272.1, "cy": 376.0, "w": 85.0, "h": 22.7, "rot": 329.8, "fill": "#ffd6a5"}, {"name": "Rechteck 8", "type": "rect", "form": "Rechteck", "desc": "Arm", "cx": 173.6, "cy": 379.4, "w": 85.0, "h": 22.7, "rot": 24.2, "fill": "#ffd6a5"}, {"name": "Rechteck 9", "type": "rect", "form": "Rechteck", "desc": "Bein", "cx": 208.1, "cy": 484.7, "w": 70.0, "h": 33.3, "rot": 90.0, "fill": "#8ec5ff"}, {"name": "Rechteck 10", "type": "rect", "form": "Rechteck", "desc": "Bein", "cx": 243.7, "cy": 484.5, "w": 70.0, "h": 33.3, "rot": 90.0, "fill": "#8ec5ff"}, {"name": "Wolke 11", "type": "cloudcall", "form": "Wolkenförmige Legende", "desc": "Gedankenblase", "cx": 303.7, "cy": 210.5, "w": 173.3, "h": 107.7, "rot": 0.0, "fill": "#ffffff"}, {"name": "Herz 12", "type": "heart", "form": "Herz", "desc": "Herz", "cx": 301.9, "cy": 213.3, "w": 59.6, "h": 45.4, "rot": 0.0, "fill": "#ff5d6c"}, {"name": "Dreieck 14", "type": "triangle", "form": "Dreieck", "desc": "Tannenbaum (oben)", "cx": 535.8, "cy": 210.5, "w": 113.4, "h": 45.4, "rot": 0.0, "fill": "#4cbf7a"}];
+(function(){
+  const svg=$('#night'); const found=new Set();
+  const objs=NIGHT.map((o,i)=>({...o,id:i,stroke:INK,sw:2.5}));
+  svg.innerHTML=objs.map(objSVG).join('');
+  const chips=$('#chips');
+  objs.forEach(o=>chips.appendChild(el('span',{class:'chip','data-i':o.id},o.name)));
+  function upd(){
+    $('#foundTxt').textContent=`Gefunden: ${found.size} von ${objs.length}`;
+    $$('.chip',chips).forEach(c=>c.classList.toggle('f',found.has(+c.dataset.i)));
+    if(found.size===objs.length){$('#foundTxt').textContent='✅ Alle 16 Objekte gefunden!';complete('s3a')}
+  }
+  svg.addEventListener('click',e=>{
+    const g=e.target.closest('.obj'); if(!g)return; const o=objs[+g.dataset.id];
+    found.add(o.id); g.classList.add('found');
+    $('#info').innerHTML=`<b>${o.name}</b><br>Form: <b>${o.form}</b><br>Im Bild: ${o.desc}`;
+    upd();
+  });
+  if(saved.done.s3a){objs.forEach(o=>found.add(o.id));upd()}
+  // Anzahl
+  makeQ($('#countQ'),{text:'Wie viele Objekte hat die Zeichnung? (Die kleinen Kreise bei der Gedankenblase gehören zur Wolke.)',
+    opts:[{t:'12'},{t:'14'},{t:'16',ok:1},{t:'19'}],okText:'Jedes Teil, das man einzeln anklicken kann, ist ein Objekt.',badText:'Zähl noch einmal: Du hast oben alle Namen gesammelt.',onDone:()=>complete('s3b'),shuffleOpts:false});
+  // Namen
+  const N=[['🐶','Bello'],['🗼','Eiffelturm'],['🌉','Tower Bridge'],['🏛️','Julius Cäsar'],['👭','Susi und Lisa']];
+  const opts=shuffle(N.map(n=>n[1]));
+  const host=$('#names'); const sels=[];
+  N.forEach(([e,n])=>{
+    const d=el('div',{class:'nm'},`<div class="e" aria-hidden="true">${e}</div>`);
+    const s=el('select',{'aria-label':'Name für '+e}); s.dataset.a=n; s.innerHTML='<option value="">Wähle…</option>'+opts.map(o=>`<option>${o}</option>`).join('');
+    s.onchange=()=>s.className=''; d.appendChild(s); host.appendChild(d); sels.push(s);
+  });
+  $('#namesCheck').onclick=()=>{
+    let ok=0; sels.forEach(s=>{const g=s.value===s.dataset.a; s.className=g?'ok':(s.value?'no':''); if(g)ok++});
+    const fb=$('#namesFb'); fb.className='fb '+(ok===5?'ok':'no');
+    fb.textContent=ok===5?'✅ Alle Objekte haben den richtigen Namen!':`${ok} von 5 stimmen.`;
+    if(ok===5)complete('s3c');
+  };
+})();
+
+/* ================= Station 4: Quiz ================= */
+(function(){
+  const Q=[
+   ['Wie nennt man ein Bild am Computer, das die Wirklichkeit stark vereinfacht darstellt?',['Grafikdokument','Textdokument','Tabellendokument','Tondokument'],'Man sagt Grafikdokument, kurz: Grafik.'],
+   ['Was kommt in einem Vektorgrafikdokument vor?',['Nur geometrische Formen wie Linien, Kreise und Rechtecke','Nur Fotos von echten Dingen','Nur geschriebener Text','Nur Töne und Musik'],'Vektorgrafik = nur geometrische Figuren.'],
+   ['Wie nennt man die einzelnen Teile einer Grafik (Formen, Fotos, Abbildungen)?',['Objekte','Ordner','Laufwerke','Reiter'],'Alle Teile einer Grafik sind Objekte.'],
+   ['Ein vereinfachter Stern in einer Zeichnung ist …',['ein Objekt','kein Objekt, weil er nicht echt ist','ein Ordner','eine Datei'],'Ob echt oder vereinfacht: alles Dargestellte ist ein Objekt.'],
+   ['Man kann ein Objekt nicht klar deuten. Was hilft?',['Eine Legende','Ein größerer Bildschirm','Ein Drucker','Lauter Ton'],'Die Legende erklärt die Zeichen.'],
+   ['Wie nennt man den Namen eines Objekts?',['Objektname (Objektbezeichner)','Dateiname','Ordnername','Passwort'],'Jedes Objekt benötigt einen Objektnamen.'],
+   ['„Eine Grafik zeigt die Wirklichkeit immer naturgetreu.“',['Falsch','Richtig'],'Grafiken sind meist stark vereinfacht.'],
+   ['„Auch ein Foto in einem Dokument ist ein Objekt.“',['Richtig','Falsch'],'Egal ob Form, Foto oder andere Abbildung: Es ist ein Objekt.'],
+  ];
+  let left=Q.length; const host=$('#quiz');
+  Q.forEach((q,i)=>{
+    const card=el('div',{class:'card'}); card.innerHTML=`<span class="tag" style="--c:#9b5de5">Frage ${i+1}</span>`;
+    const tf=q[1].length===2;
+    makeQ(card,{text:q[0],opts:q[1].map((t,k)=>({t,ok:k===0})),okText:q[2],badText:'Lies die Frage noch einmal genau.',shuffleOpts:!tf,onDone:()=>{
+      if(tf){} if(--left===0){$('#quizDone').hidden=false;complete('s4')}}});
+    host.appendChild(card);
+  });
+  // True/False: stable order Richtig/Falsch
+  $$('#quiz .card').forEach((c,i)=>{ if(Q[i][1].length===2){const box=$('.opts',c); const b=$$('.opt',box); b.sort((x,y)=>x.textContent==='Richtig'?-1:1).forEach(x=>box.appendChild(x))}});
+})();
+
+/* ================= Station 5 ================= */
+(function(){
+  // Reihenfolge
+  const steps=['Reiter „Einfügen“ anklicken','„Formen“ anklicken','Gewünschte Form mit Linksklick auswählen','Mit Linksklick auf eine freie Stelle im Dokument klicken','Mit gedrückter Maustaste die Form in die gewünschte Größe ziehen'];
+  let pool=shuffle(steps.map((_,i)=>i)), ans=[];
+  const P=$('#pool'),A=$('#answer'),fb=$('#ordFb');
+  function draw(){
+    P.innerHTML=''; A.innerHTML='';
+    pool.forEach(i=>{const b=el('button',{class:'step',type:'button'},steps[i]); b.onclick=()=>{pool=pool.filter(x=>x!==i);ans.push(i);fb.textContent='';draw()}; P.appendChild(b)});
+    ans.forEach((i,k)=>{const b=el('button',{class:'step',type:'button',title:'Zurück legen'},`<b>${k+1}.</b> ${steps[i]}`); b.onclick=()=>{ans.splice(k,1);pool.push(i);fb.textContent='';draw()}; A.appendChild(b)});
+    if(!ans.length)A.innerHTML='<span class="hint">Klicke oben auf den ersten Schritt …</span>';
+  }
+  draw();
+  $('#ordReset').onclick=()=>{pool=shuffle(steps.map((_,i)=>i));ans=[];fb.textContent='';draw()};
+  $('#ordCheck').onclick=()=>{
+    draw(); const bs=$$('.step',A);
+    if(ans.length<steps.length){fb.className='fb no';fb.textContent='Es fehlen noch Schritte.';return}
+    let ok=0; ans.forEach((i,k)=>{const g=i===k; if(g)ok++; bs[k].classList.add(g?'ok':'no')});
+    fb.className='fb '+(ok===5?'ok':'no'); fb.textContent=ok===5?'✅ Perfekt!':`${ok} von 5 Schritten stehen richtig.`;
+    if(ok===5)complete('s5a');
+  };
+  // Zuordnen
+  const M=[['Größe ändern','An den kleinen grauen Kreisen oder Quadraten ziehen'],['Drehen','Am grünen Kreis ziehen (im oder gegen den Uhrzeigersinn)'],['Verschieben','Linksklick auf dem Objekt gedrückt halten und ziehen'],['Löschen','Objekt anklicken und Entf-Taste drücken']];
+  const ex=['Doppelklick auf das Wort „Formen“'];
+  const all=shuffle([...M.map(m=>m[1]),...ex]);
+  const T=$('#match'),sels=[];
+  M.forEach(m=>{
+    const tr=el('tr'); tr.innerHTML=`<td>${m[0]}</td><td></td>`;
+    const s=el('select',{'aria-label':m[0]}); s.dataset.a=m[1]; s.innerHTML='<option value="">Antwort wählen…</option>'+all.map(a=>`<option>${a}</option>`).join('');
+    s.onchange=()=>s.className=''; $('td:last-child',tr).appendChild(s); T.appendChild(tr); sels.push(s);
+  });
+  $('#matchCheck').onclick=()=>{
+    let ok=0; sels.forEach(s=>{const g=s.value===s.dataset.a; s.className=g?'ok':(s.value?'no':''); if(g)ok++});
+    const f=$('#matchFb'); f.className='fb '+(ok===4?'ok':'no'); f.textContent=ok===4?'✅ Alles richtig!':`${ok} von 4 stimmen.`;
+    if(ok===4)complete('s5b');
+  };
+  // Griffe
+  const g=$('#gripSvg'); const x0=90,y0=70,w=120,h=90;
+  const H=[['nw',x0,y0],['n',x0+w/2,y0],['ne',x0+w,y0],['e',x0+w,y0+h/2],['se',x0+w,y0+h],['s',x0+w/2,y0+h],['sw',x0,y0+h],['w',x0,y0+h/2]];
+  g.innerHTML=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#ffd23f" stroke="${INK}" stroke-width="3"/>
+   <line x1="${x0+w/2}" y1="${y0}" x2="${x0+w/2}" y2="${y0-34}" stroke="${INK}" stroke-width="2"/>`+
+   H.map(([k,x,y])=>{const c=k.length===2; return c?`<circle class="h" data-k="size" cx="${x}" cy="${y}" r="8" fill="#bbb" stroke="${INK}" stroke-width="2.5"/>`:`<rect class="h" data-k="${k==='n'||k==='s'?'height':'width'}" x="${x-7}" y="${y-7}" width="14" height="14" fill="#bbb" stroke="${INK}" stroke-width="2.5"/>`}).join('')+
+   `<circle class="h" data-k="rotate" cx="${x0+w/2}" cy="${y0-40}" r="9" fill="#5cc96b" stroke="${INK}" stroke-width="2.5"/>`;
+  const MIS=[['Du willst das Objekt <b>drehen</b>. Klicke auf den richtigen Griff!','rotate'],['Das Objekt soll <b>breiter</b> werden. Klicke auf einen passenden Griff (Mitte links oder rechts)!','width'],['Das Objekt soll <b>höher</b> werden. Klicke auf einen passenden Griff (Mitte oben oder unten)!','height'],['Das Objekt soll gleichzeitig <b>breiter und höher</b> werden. Welcher Griff hilft?','size']];
+  let m=0; const mis=$('#mission'),gf=$('#gripFb');
+  function setM(){ if(m<MIS.length){mis.innerHTML=`${m+1}/${MIS.length}: ${MIS[m][0]}`}else{mis.innerHTML='🎉 Alle Griffe gefunden!'} }
+  setM(); if(saved.done.s5c){m=MIS.length;setM()}
+  g.addEventListener('click',e=>{
+    const h=e.target.closest('.h'); if(!h||m>=MIS.length)return;
+    if(h.dataset.k===MIS[m][1]){m++; gf.className='fb ok'; gf.textContent='✅ Genau!'; setM(); if(m===MIS.length)complete('s5c')}
+    else{gf.className='fb no'; gf.textContent='Nicht ganz. Probiere einen anderen Griff!'}
+  });
+})();
+
+/* ================= Station 6: Werkstatt ================= */
+const TOOLS=[['rect','Rechteck',140,90],['square','Quadrat',100,100],['circle','Kreis',100,100],['ellipse','Ellipse',140,80],['line','Linie',140,0],['star','Stern',100,100],['triangle','Dreieck',120,100],['heart','Herz',100,90],['cloud','Wolke',140,90],['smiley','Smiley',100,100],['moon','Mond',80,100]];
+const LOCK=new Set(['square','circle']);
+const COLORS=['#ff6b6b','#ffd23f','#6bcb77','#4d96ff','#9b5de5','#ff9f1c','#ffffff','#8d99ae'];
+const LABEL=Object.fromEntries(TOOLS.map(t=>[t[0],t[1]]));
+const docs={1:[],2:[]}; let curDoc=1, sel=null, tool=null, clip=null, uid=1;
+try{const d=JSON.parse(localStorage.getItem(KEY+'_docs')||'null'); if(d&&d.docs){docs[1]=d.docs[1]||[];docs[2]=d.docs[2]||[];uid=d.uid||1}}catch(e){}
+const saveDocs=()=>{try{localStorage.setItem(KEY+'_docs',JSON.stringify({docs,uid}))}catch(e){}};
+const D=()=>docs[curDoc];
+const svgDoc=$('#doc');
+const cls=o=>{const s=o.type==='line'?o.w:Math.max(o.w,o.h);return s<=70?'klein':s>=130?'groß':'mittel'};
+
+// Werkzeugleiste
+(function(){
+  const host=$('#tools');
+  TOOLS.forEach(t=>{
+    const b=el('button',{class:'tool',type:'button','aria-pressed':'false','data-t':t[0],title:t[1]+' einfügen'});
+    const o={type:t[0],w:t[0]==='line'?32:(t[0]==='rect'||t[0]==='ellipse'||t[0]==='cloud'?32:28),h:t[0]==='rect'?20:(t[0]==='ellipse'?20:(t[0]==='cloud'?20:28)),fill:t[0]==='line'?INK:'#ffd23f',sw:2};
+    b.innerHTML=`<svg viewBox="-20 -20 40 40" aria-hidden="true">${inner(o)}</svg>${t[1]}`;
+    b.onclick=()=>{tool=(tool===t[0]?null:t[0]); sel=null; renderAll()};
+    host.appendChild(b);
+  });
+})();
+
+function handlesSVG(o){
+  const w=o.w,h=o.type==='line'?0:o.h; let s=`<g transform="translate(${o.cx} ${o.cy}) rotate(${o.rot||0})">`;
+  if(o.type!=='line') s+=`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="none" stroke="#4d96ff" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>`;
+  const hs=o.type==='line'?[['e',w/2,0],['w',-w/2,0]]:[['nw',-w/2,-h/2],['n',0,-h/2],['ne',w/2,-h/2],['e',w/2,0],['se',w/2,h/2],['s',0,h/2],['sw',-w/2,h/2],['w',-w/2,0]];
+  const top=o.type==='line'?-24:-h/2-30;
+  s+=`<line x1="0" y1="${o.type==='line'?-4:-h/2}" x2="0" y2="${top}" stroke="${INK}" stroke-width="2" pointer-events="none"/>`;
+  hs.forEach(([k,x,y])=>{ s+= k.length===2||o.type==='line'?`<circle class="hd" data-h="${k}" cx="${x}" cy="${y}" r="7" fill="#c9c9c9" stroke="${INK}" stroke-width="2" style="cursor:pointer"/>`:`<rect class="hd" data-h="${k}" x="${x-6}" y="${y-6}" width="12" height="12" fill="#c9c9c9" stroke="${INK}" stroke-width="2" style="cursor:pointer"/>`});
+  s+=`<circle class="hd" data-h="rot" cx="0" cy="${top}" r="8" fill="#5cc96b" stroke="${INK}" stroke-width="2" style="cursor:grab"/></g>`;
+  return s;
+}
+function renderCanvas(){
+  svgDoc.classList.toggle('draw',!!tool);
+  svgDoc.innerHTML=D().map(objSVG).join('')+(sel!=null&&D().find(o=>o.id===sel)?handlesSVG(D().find(o=>o.id===sel)):'');
+}
+function renderPanel(){
+  const p=$('#panel'); const o=D().find(o=>o.id===sel);
+  let h='';
+  if(tool) h+=`<div class="info" style="min-height:0"><b>${LABEL[tool]}</b> gewählt.<br>Klicke auf eine freie Stelle und ziehe mit gedrückter Maustaste.</div>`;
+  if(o){
+    h+=`<div><label for="oname">Objektname</label><input type="text" id="oname" maxlength="30" value="${o.name.replace(/"/g,'&quot;')}"></div>
+    <div class="size">Größe: ${Math.round(o.w)}${o.type==='line'?'':' × '+Math.round(o.h)} → <b>${cls(o)}</b></div>
+    <div><label>Farbe</label><div class="sw">${COLORS.map(c=>`<button type="button" aria-label="Farbe ${c}" data-c="${c}" aria-pressed="${o.fill===c}" style="background:${c}"></button>`).join('')}</div></div>
+    <div class="row"><button class="btn small light" data-a="copy">Kopieren</button><button class="btn small light" data-a="cut">Ausschneiden</button><button class="btn small light" data-a="paste"${clip?'':' disabled'}>Einfügen</button><button class="btn small" style="--c:var(--coral)" data-a="del">Löschen (Entf)</button></div>`;
+  }else if(!tool){
+    h+=`<div class="info" style="min-height:0">Klicke auf ein Objekt, um es zu bearbeiten. Du siehst dann graue Griffe zum Ändern der Größe und einen <b style="color:#2e9e50">grünen Kreis</b> zum Drehen.</div>`;
+    if(clip) h+=`<div class="row"><button class="btn small light" data-a="paste">Einfügen</button></div>`;
+  }
+  h+=`<div><label>Objekte in diesem Dokument (${D().length})</label><div class="list">${D().length?D().map(o=>`<button type="button" data-id="${o.id}" class="${o.id===sel?'sel':''}">${o.name}</button>`).join(''):'<span class="hint">Noch leer</span>'}</div></div>`;
+  p.innerHTML=h;
+  const inp=$('#oname',p); if(inp)inp.oninput=()=>{o.name=inp.value||o.type; saveDocs(); $$('.list button',p).forEach(b=>{if(+b.dataset.id===o.id)b.textContent=o.name})};
+  $$('[data-c]',p).forEach(b=>b.onclick=()=>{o.fill=b.dataset.c; saveDocs(); renderAll()});
+  $$('[data-a]',p).forEach(b=>b.onclick=()=>action(b.dataset.a));
+  $$('.list button',p).forEach(b=>b.onclick=()=>{sel=+b.dataset.id; tool=null; renderAll()});
+}
+function renderChecks(){
+  const d1=docs[1]; const types=[['rect','Rechteck'],['circle','Kreis'],['square','Quadrat'],['ellipse','Ellipse'],['line','Linie'],['star','Stern']];
+  let h='<span></span><span class="h">klein</span><span class="h">groß</span>', all=true;
+  types.forEach(([t,l])=>{
+    h+=`<span>${l}</span>`;
+    ['klein','groß'].forEach(c=>{const ok=d1.some(o=>o.type===t&&cls(o)===c); if(!ok)all=false; h+=`<span class="c">${ok?'✅':'⬜'}</span>`});
+  });
+  const extra=d1.filter(o=>!types.some(t=>t[0]===o.type)).length; if(extra<2)all=false;
+  h+=`<span>weitere Objekte</span><span class="c" style="grid-column:span 2">${extra>=2?'✅':'⬜'} ${Math.min(extra,2)}/2</span>`;
+  $('#check1').innerHTML=h;
+  if(all)complete('s6a');
+  // Doc 2
+  const d2=docs[2], n=t=>d2.filter(o=>t.includes(o.type)).length;
+  const need=[['Sterne',n(['star']),3],['Mond',n(['moon']),1],['Smiley',n(['smiley']),1],['Wolke',n(['cloud']),1],['Herz',n(['heart']),1],['Dreiecke',n(['triangle']),4],['Rechtecke',n(['rect','square']),5]];
+  $('#check2').innerHTML=need.map(([l,c,m])=>`<li>${c>=m?'✅':'⬜'} ${l}: ${Math.min(c,m)}/${m}</li>`).join('')+`<li>Alle Objekte: ${d2.length} (Vorlage: 16)</li>`;
+  if(need.every(x=>x[1]>=x[2])&&d2.length>=16)complete('s6b');
+}
+function renderAll(){
+  $$('#tools .tool').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===tool)));
+  renderCanvas(); renderPanel(); renderChecks();
+}
+function renderDoc(){renderAll()}
+
+// Aktionen
+function action(a){
+  const o=D().find(o=>o.id===sel);
+  if(a==='copy'&&o){clip=JSON.parse(JSON.stringify(o)); say('Kopiert! Jetzt „Einfügen“.')}
+  if(a==='cut'&&o){clip=JSON.parse(JSON.stringify(o)); docs[curDoc]=D().filter(x=>x.id!==o.id); sel=null}
+  if(a==='del'&&o){docs[curDoc]=D().filter(x=>x.id!==o.id); sel=null}
+  if(a==='paste'&&clip){const c={...clip,id:uid++,cx:clip.cx+24,cy:clip.cy+24}; c.name=LABEL[c.type]+' '+c.id; clip={...clip,cx:clip.cx+24,cy:clip.cy+24}; D().push(c); sel=c.id}
+  saveDocs(); renderAll();
+}
+$('#bClear').onclick=()=>{if(!D().length||confirm('Wirklich alle Objekte in diesem Dokument löschen?')){docs[curDoc]=[];sel=null;saveDocs();renderAll()}};
+$$('#wtabs button').forEach(b=>b.onclick=()=>{
+  curDoc=+b.dataset.d; sel=null; tool=null;
+  $$('#wtabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
+  $('#task1').hidden=curDoc!==1; $('#task2').hidden=curDoc!==2; renderAll();
+});
+document.addEventListener('keydown',e=>{
+  if(!$('#st6').classList.contains('on'))return;
+  if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+  const o=D().find(o=>o.id===sel);
+  if((e.key==='Delete'||e.key==='Backspace')&&o){e.preventDefault();action('del')}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'&&o){e.preventDefault();action('copy')}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='x'&&o){e.preventDefault();action('cut')}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='v'&&clip){e.preventDefault();action('paste')}
+  else if(o&&e.key.startsWith('Arrow')){e.preventDefault();const s=e.shiftKey?1:10; if(e.key==='ArrowLeft')o.cx-=s; if(e.key==='ArrowRight')o.cx+=s; if(e.key==='ArrowUp')o.cy-=s; if(e.key==='ArrowDown')o.cy+=s; saveDocs(); renderCanvas()}
+});
+
+// Zeiger-Interaktion
+let drag=null;
+function pt(e){const p=svgDoc.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(svgDoc.getScreenCTM().inverse())}
+svgDoc.addEventListener('pointerdown',e=>{
+  const p=pt(e); const hd=e.target.closest('.hd'); const g=e.target.closest('.obj');
+  svgDoc.setPointerCapture(e.pointerId);
+  const o=D().find(o=>o.id===sel);
+  if(hd&&o){drag={m:hd.dataset.h==='rot'?'rot':'size',h:hd.dataset.h,o,orig:{...o}}; return}
+  if(tool){
+    const o2={id:uid++,type:tool,cx:p.x,cy:p.y,w:1,h:tool==='line'?0:1,rot:0,fill:tool==='line'?'#4d96ff':COLORS[Math.floor(Math.random()*5)]};
+    o2.name=LABEL[tool]+' '+o2.id; D().push(o2); sel=o2.id; drag={m:'draw',o:o2,s:p,t:tool}; renderCanvas(); return;
+  }
+  if(g){const oo=D().find(x=>x.id===+g.dataset.id); sel=oo.id; drag={m:'move',o:oo,s:p,orig:{cx:oo.cx,cy:oo.cy},moved:false}; renderCanvas(); renderPanel(); return}
+  sel=null; renderAll();
+});
+svgDoc.addEventListener('pointermove',e=>{
+  if(!drag)return; const p=pt(e), o=drag.o;
+  if(drag.m==='move'){o.cx=drag.orig.cx+p.x-drag.s.x; o.cy=drag.orig.cy+p.y-drag.s.y; drag.moved=true}
+  else if(drag.m==='draw'){
+    let dx=p.x-drag.s.x, dy=p.y-drag.s.y;
+    if(drag.t==='line'){o.w=Math.hypot(dx,dy); o.rot=Math.atan2(dy,dx)*180/Math.PI; o.cx=drag.s.x+dx/2; o.cy=drag.s.y+dy/2}
+    else{ if(LOCK.has(drag.t)){const m=Math.max(Math.abs(dx),Math.abs(dy)); dx=Math.sign(dx||1)*m; dy=Math.sign(dy||1)*m}
+      o.w=Math.abs(dx); o.h=Math.abs(dy); o.cx=drag.s.x+dx/2; o.cy=drag.s.y+dy/2}
+  }
+  else if(drag.m==='rot'){
+    let a=Math.atan2(p.y-o.cy,p.x-o.cx)*180/Math.PI+90; if(e.shiftKey)a=Math.round(a/15)*15; o.rot=((a%360)+360)%360;
+  }
+  else if(drag.m==='size'){
+    const t=-(drag.orig.rot||0)*Math.PI/180, c=Math.cos(t), s=Math.sin(t); // zurück ins lokale System
+    const lx=(p.x-drag.orig.cx)*c-(p.y-drag.orig.cy)*s, ly=(p.x-drag.orig.cx)*s+(p.y-drag.orig.cy)*c;
+    const k=drag.h, sx=k.includes('e')?1:k.includes('w')?-1:0, sy=k.includes('s')?1:k.includes('n')?-1:0;
+    const ow=drag.orig.w, oh=drag.orig.h; let nw=ow, nh=oh;
+    if(sx) nw=Math.max(10,sx*lx+ow/2);
+    if(sy&&o.type!=='line') nh=Math.max(10,sy*ly+oh/2);
+    if(LOCK.has(o.type)){const m=sx&&sy?Math.max(nw,nh):(sx?nw:nh); nw=nh=m}
+    const dxl=sx?sx*(nw-ow)/2:0, dyl=sy?sy*(nh-oh)/2:0;
+    const r=(drag.orig.rot||0)*Math.PI/180, cr=Math.cos(r), sr=Math.sin(r);
+    if(LOCK.has(o.type)&&!(sx&&sy)){ // Kantengriff bei gesperrten Formen: Mitte so verschieben, dass die Gegenkante bleibt
+      const ddx=sx?sx*(nw-ow)/2:0, ddy=sy?sy*(nh-oh)/2:0; o.cx=drag.orig.cx+ddx*cr-ddy*sr; o.cy=drag.orig.cy+ddx*sr+ddy*cr;
+    }else if(LOCK.has(o.type)){ const ddx=sx*(nw-ow)/2, ddy=sy*(nh-oh)/2; o.cx=drag.orig.cx+ddx*cr-ddy*sr; o.cy=drag.orig.cy+ddx*sr+ddy*cr }
+    else{o.cx=drag.orig.cx+dxl*cr-dyl*sr; o.cy=drag.orig.cy+dxl*sr+dyl*cr}
+    o.w=nw; if(o.type!=='line')o.h=nh;
+  }
+  renderCanvas();
+});
+function endDrag(){
+  if(!drag)return;
+  const o=drag.o;
+  if(drag.m==='draw'){
+    const small=o.type==='line'?o.w<10:(o.w<10&&o.h<10);
+    if(small){const t=TOOLS.find(t=>t[0]===o.type); if(o.type==='line'){o.w=t[2];o.rot=0;o.cx=drag.s.x+t[2]/2}else{o.w=t[2];o.h=t[3];o.cx=drag.s.x+t[2]/2;o.cy=drag.s.y+t[3]/2}}
+    else if(o.type!=='line'){o.w=Math.max(o.w,10);o.h=Math.max(o.h,10)}
+    tool=null;
+  }
+  drag=null; saveDocs(); renderAll();
+}
+svgDoc.addEventListener('pointerup',endDrag); svgDoc.addEventListener('pointercancel',endDrag);
+
+// Bild speichern
+$('#bPng').onclick=()=>{
+  const body=D().map(objSVG).join('');
+  const s=`<svg xmlns="${NS}" width="1520" height="1000" viewBox="0 0 760 500"><rect width="760" height="500" fill="#fff"/>${body}</svg>`;
+  const img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=1520;c.height=1000;c.getContext('2d').drawImage(img,0,0);
+    c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`Objekte_${curDoc}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)})};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+};
+// Vorlage
+$('#refSvg').innerHTML=NIGHT.map((o,i)=>objSVG({...o,id:i,stroke:INK,sw:2.5})).join('');
+
+/* ================= Start ================= */
+$('#certName').value=saved.name||'';
+$('#certName').oninput=e=>{saved.name=e.target.value;persist()};
+refreshProgress();
+const start=/^#s([1-6])$/.exec(location.hash);
+show(start?+start[1]:1);
+window.scrollTo(0,0);
+</script>
+</body>
+</html>
